@@ -1,6 +1,6 @@
 # Financial Market Predictive Analytics
 
-Welcome to the **Financial Market Predictive Analytics** project! This repository showcases the implementation of various predictive modeling and reinforcement learning techniques to analyze and act on financial market trends. Whether you're a data scientist, trader, or just curious about AI-driven financial analytics, this project is packed with insights.
+This repository showcases the implementation of various predictive modeling and reinforcement learning techniques to analyze and act on financial market trends. Whether you're a data scientist, trader, or just curious about AI-driven financial analytics, this project is packed with insights.
 
 ## Table of Contents
 - [About the Project](#about-the-project)
