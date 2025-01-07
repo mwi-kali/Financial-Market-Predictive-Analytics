@@ -2,15 +2,6 @@
 
 This repository showcases the implementation of various predictive modeling and reinforcement learning techniques to analyze and act on financial market trends. Whether you're a data scientist, trader, or just curious about AI-driven financial analytics, this project is packed with insights.
 
-## Table of Contents
-- [About the Project](#about-the-project)
-- [Key Features](#key-features)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [How It Works](#how-it-works)
-- [Visualization](#visualization)
-- [Conclusion & Future Work](#conclusion--future-work)
-
 ## About the Project
 
 This repository combines traditional time series forecasting techniques and cutting-edge reinforcement learning to analyze and predict financial market movements. Focusing on NVIDIA Corporation (NVDA) stock data, the project explores:
