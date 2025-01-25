@@ -2,8 +2,6 @@
 
 This repository showcases the implementation of various predictive modeling and reinforcement learning techniques to analyze and act on financial market trends. Whether you're a data scientist, trader, or just curious about AI-driven financial analytics, this project is packed with insights.
 
-## About the Project
-
 This repository combines traditional time series forecasting techniques and cutting-edge reinforcement learning to analyze and predict financial market movements. Focusing on NVIDIA Corporation (NVDA) stock data, the project explores:
 
 1. **Time Series Models**
@@ -17,31 +15,8 @@ This repository combines traditional time series forecasting techniques and cutt
 3. **Ensemble Techniques**
    - Combining multiple reinforcement learning models into a single decision-making entity for enhanced performance.
 
-## Key Features
-
-- **Predictive Analytics** 
-
-    Develops models for forecasting stock prices using historical data and advanced features.
-
-- **Custom Trading Environment** 
-
-    Implements an OpenAI Gym-compliant environment to simulate trading.
-
-- **Ensemble Learning** 
-
-    Aggregates RL agents' predictions to balance strengths and mitigate individual weaknesses.
-
-- **Hyperparameter Tuning** 
-
-    Employs systematic optimization for model parameters.
-
-- **Performance Evaluation** 
-
-    Evaluates models using metrics like Sharpe Ratio, MSE, and MAE.
 
 ## Project Structure
-
-Here's what you’ll find:
 
 1. **Financial Market Predictive Analytics.ipynb**
    - Explores ARIMA, LSTM, and Prophet models for NVIDIA stock price predictions.
@@ -86,53 +61,8 @@ Ensure you have the following:
 
    Use Jupyter Notebook or upload to Google Colab to start exploring the models.
 
-## How It Works
 
-### Predictive Models
-
-- **ARIMA** 
-
-    Models linear trends using auto-regression, differencing, and moving averages.
-
-- **LSTM** 
-
-    A deep learning approach that captures long-term dependencies in sequential data.
-
-- **Prophet** 
-
-    Useful for trend and seasonality modeling, even in volatile financial data.
-
-### Reinforcement Learning
-
-- Develops trading agents using algorithms like DQN, PPO, SAC, and TD3.
-- Simulates trading using a custom environment that evaluates agents' decisions.
-- Focuses on metrics like cumulative return and drawdown to assess performance.
-
-### Ensemble Learning
-
-- Aggregates predictions from multiple RL agents using majority voting.
-- Balances risk and reward by leveraging the strengths of each model.
-
-
-## Visualization
-
-- **Price Predictions**
-  - Visual comparisons of actual vs. predicted prices for ARIMA, LSTM, and Prophet.
-- **Trading Actions**
-  - Graphs showcasing buy/sell/hold decisions for RL agents.
-- **Portfolio Performance**
-  - Net worth progression over time for each model.
-
-## Conclusion & Future Work
-
-This project highlights the strengths and limitations of various predictive and reinforcement learning models:
-
-- **ARIMA** struggles with non-linear volatility.
-- **LSTM** excels in handling complex dependencies.
-- **Prophet** identifies broad trends but lacks adaptability to rapid changes.
-- **Ensemble RL** offers stability by combining diverse agents.
-
-### Future Directions
+### Future Work
 
 1. **Feature Engineering** 
 
