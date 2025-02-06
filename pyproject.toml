@@ -1,0 +1,50 @@
+[project]
+name = "financial-market-predictive-analytics"
+version = "1.0.0"
+description = "Walk forward forecasts of NVDA daily returns and trading rules tested against a random walk and buy and hold after costs, from classical models to gradient boosting, an LSTM and reinforcement learning agents."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Sharleen Mwikali Muoki" }]
+dependencies = [
+    "gymnasium>=1.0",
+    "ipykernel>=6.29",
+    "ipywidgets>=8.1",
+    "matplotlib>=3.10",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "numpy>=2.2",
+    "pandas>=2.2",
+    "plotly>=5.24",
+    "prophet>=1.1.6",
+    "scikit-learn>=1.6",
+    "scipy>=1.15",
+    "seaborn>=0.13",
+    "stable-baselines3>=2.5",
+    "statsmodels>=0.14.4",
+    "threadpoolctl>=3.5",
+    "torch>=2.5",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.1",
+    "ruff>=0.9",
+]
+
+[tool.uv]
+package = false
+exclude-newer = "2025-01-31T00:00:00Z"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+no-sections = true
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/**" = ["S101"]
