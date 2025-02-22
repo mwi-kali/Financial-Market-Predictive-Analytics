@@ -1,0 +1,68 @@
+# Data sources
+
+## NVDA and SPY daily returns (`nvda_spy_daily_returns.csv`)
+
+| | |
+|---|---|
+| File | `data/nvda_spy_daily_returns.csv`, 2,531 rows and 6 columns, 171,839 bytes, LF line endings, committed |
+| What it is | Daily ratios derived from the prices of NVIDIA Corporation (NVDA, Nasdaq) and the SPDR S&P 500 ETF Trust (SPY, NYSE Arca), one row per trading day from 5 January 2015 to 27 January 2025 |
+| Source | Yahoo Finance daily history, read through the chart endpoint `https://query1.finance.yahoo.com/v8/finance/chart/<ticker>` with dividends and splits, the same data the `yfinance` package downloads |
+| Terms | Yahoo's terms of service allow personal use of the data and do not allow redistributing it. The `yfinance` documentation says the same and points to those terms |
+| What is committed | Log returns and log ratios only, rounded to eight decimals. No price level and no volume level is committed |
+| Accessed | January 28, 2025, prices up to the close of 27 January 2025 |
+| SHA 256 | `03288970550e1ca8a40ace2b566cc985f774c0a78f34ac7a0997efb113b6d8e6` |
+
+The raw prices are not in the repository because Yahoo's terms do not allow republishing the prices. The committed file keeps only the ratios the notebooks need, so the notebooks run offline. Compounding the returns rebuilds a price index that starts at 1 on 2 January 2015, which is what every chart of the price in the notebooks shows. Anyone who reuses the derived file outside this project should check Yahoo's terms first.
+
+The raw prices can be fetched again with one line.
+
+```bash
+uv run --with yfinance==0.2.52 python -c "import yfinance as yf; yf.download(['NVDA', 'SPY'], start='2015-01-02', end='2025-01-28', auto_adjust=False).to_csv('prices.csv')"
+```
+
+The committed file is then rebuilt from `prices.csv` with pandas.
+
+```python
+import numpy as np
+import pandas as pd
+
+prices = pd.read_csv("prices.csv", header=[0, 1], index_col=0, parse_dates=True)
+derived = pd.DataFrame(
+    {
+        "nvda_log_return": np.log(prices["Adj Close"]["NVDA"]).diff(),
+        "nvda_log_gap": np.log(prices["Open"]["NVDA"] / prices["Close"]["NVDA"].shift(1)),
+        "nvda_log_range": np.log(prices["High"]["NVDA"] / prices["Low"]["NVDA"]),
+        "nvda_log_volume_change": np.log(prices["Volume"]["NVDA"]).diff(),
+        "spy_log_return": np.log(prices["Adj Close"]["SPY"]).diff(),
+    }
+).dropna()
+derived.index.name = "date"
+derived.round(8).to_csv("nvda_spy_daily_returns.csv", float_format="%.8f", lineterminator="\n")
+```
+
+The committed file was built from the chart endpoint's own numbers. `yfinance` rounds the adjusted close, so a rebuild through it matches the committed returns to within about 0.000001 and the gap, range and volume columns exactly, and its checksum differs. Yahoo adjusts past prices again after every new dividend or split, but each adjustment scales every earlier price by the same factor, so the returns between two days do not change.
+
+## Columns
+
+| Column | Meaning | Use in the notebooks |
+|---|---|---|
+| `date` | trading day in New York, 5 January 2015 to 27 January 2025 | the index |
+| `nvda_log_return` | log of today's adjusted close over yesterday's, adjusted for splits and dividends | the series every forecast and rule is built on |
+| `nvda_log_gap` | log of today's open over yesterday's close, both adjusted for splits | the overnight return, and fills at the next open |
+| `nvda_log_range` | log of today's high over today's low | an input to gradient boosting and the LSTM |
+| `nvda_log_volume_change` | log of today's share volume over yesterday's, adjusted for splits | relative volume, rebuilt by summing the changes |
+| `spy_log_return` | log return of SPY from adjusted closes, with dividends | the market, for beta and as an input |
+
+The log return runs from minus 0.208 to 0.261, the gap from minus 0.2145 to 0.2323, and the range from 0.0081 to 0.1658. NVDA split four for one on 20 July 2021 and ten for one on 10 June 2024. Both splits are in the adjusted prices, so neither date shows a jump in any column, and the scoring notebook checks the second one directly.
+
+The open, high, low and close are adjusted for splits and left unadjusted for dividends, while the return uses the close adjusted for both. On the 40 days in the file when NVDA went ex dividend, the gap therefore includes the dividend, which was at most 0.46% of the previous close in 2015 and below 0.01% by 2024.
+
+## What the data cannot show
+
+The data holds daily prices only. It has no intraday path, no bid and ask, no order book and no record of how large a trade could have been filled at the close or the open, so every cost in the notebooks is an assumption.
+
+Results dates, product news and the release of competing models drive the largest moves in the data, and none of those events is in the file. A model built on this file can only learn from the price's own history and the market's.
+
+NVDA was picked for this project after its rise, which is selection on the outcome. Over the years in the file one dollar in NVDA grew to 245.1, against 3.5 in SPY. A rule that favors holding the stock looks good on this file for that reason alone, and nothing here says how the same rules would do on a stock chosen in advance.
+
+The file ends on 27 January 2025, the day NVDA fell 0.1859 in log terms after the release of DeepSeek's R1 model a week earlier, so the last example day in the scoring notebook has no days after it.
