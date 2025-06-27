@@ -1,82 +1,129 @@
 # Financial Market Predictive Analytics
 
-This repository showcases the implementation of various predictive modeling and reinforcement learning techniques to analyze and act on financial market trends. Whether you're a data scientist, trader, or just curious about AI-driven financial analytics, this project is packed with insights.
+The notebooks ask whether ten years of NVIDIA's daily price history can forecast the stock's return over the next day or the next week well enough to act on, and whether any trading rule built on that history beats buying and holding the stock once costs are paid. Every forecast is made in a walk forward test that uses only data known on the evening it is made, and every model and rule is compared with a random walk, a constant drift and buy and hold, with intervals.
 
-This repository combines traditional time series forecasting techniques and cutting-edge reinforcement learning to analyze and predict financial market movements. Focusing on NVIDIA Corporation (NVDA) stock data, the project explores:
+![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)
 
-1. **Time Series Models**
-   - **ARIMA** for linear trends.
-   - **LSTM** for capturing non-linear dependencies.
-   - **Prophet** for seasonal and trend-based analysis.
+*Educational project. Nothing here is trading or investment advice, and no result in it is a recommendation to buy, sell or hold any security.*
 
-2. **Reinforcement Learning Agents**
-   - Agents like DQN, PPO, SAC, TD3, DDPG, and TRPO interact with a simulated trading environment to learn optimal strategies.
+## The question
 
-3. **Ensemble Techniques**
-   - Combining multiple reinforcement learning models into a single decision-making entity for enhanced performance.
+Can daily price history forecast NVDA's next day or next week well enough to act on, and does any trading rule built on it beat buy and hold after costs? The project answers in steps, and each notebook picks up the question the one before it left open. What does the series look like, and what makes it hard to forecast? How should a forecast be tested so that a good score means something, and which simple baseline sets the bar? Do ARIMA, exponential smoothing or Prophet find anything in past returns that a constant drift misses? Do gradient boosting on lagged features or a small LSTM find it instead? Do reinforcement learning agents, alone or voting together, beat buy and hold over a test period kept out of training? How much of any edge survives realistic costs, a fill at the next open and a change of regime? And what did the models and rules say on the evening before the days that shaped these years?
 
+## The data
 
-## Project Structure
+`data/nvda_spy_daily_returns.csv` holds 2,531 trading days from 5 January 2015 to 27 January 2025, for NVDA and for the SPDR S&P 500 ETF (SPY). Each row has NVDA's close to close log return from adjusted prices, its overnight gap, its high to low range and the change in its volume, and SPY's log return. The file holds derived ratios only. The prices come from Yahoo Finance, whose terms allow personal use only, so the raw prices are not committed. [DATA_SOURCES.md](DATA_SOURCES.md) gives the one line that fetches the prices, the code that turns the prices into the committed file, its checksum and the limits of the data. Every price chart in the notebooks is rebuilt by compounding the returns.
 
-1. **Financial Market Predictive Analytics.ipynb**
-   - Explores ARIMA, LSTM, and Prophet models for NVIDIA stock price predictions.
-2. **Financial Market Predictive Analytics Using Reinforcement Learning.ipynb**
-   - Develops RL trading agents using algorithms like DQN, PPO, and SAC.
-3. **Financial Market Predictive Analytics Using Reinforcement Learning Plus Ensemble Model.ipynb**
-   - Combines individual RL agents into a cohesive ensemble strategy for robust trading.
+## Results
 
-## Getting Started
+The forecasts start on 2 January 2019 and run to 17 January 2025, 1,521 origins for both horizons, with models refitted on an expanding window. R2 is the out of sample R2 against the random walk, so a positive value beats it, and the p value comes from a Diebold-Mariano test against the random walk with a Newey-West variance over 10 lags.
 
-### Prerequisites
+| Forecast | R2, next day | p, next day | R2, next week | p, next week | Notebook |
+|---|---|---|---|---|---|
+| Drift, the mean return so far | 0.0050 | 0.1043 | 0.0280 | 0.0753 | Baselines |
+| Seasonal naive | -0.9437 | below 0.0001 | -0.9006 | below 0.0001 | Baselines |
+| ARIMA(0, 0, 0), chosen by AIC | 0.0050 | 0.1020 | 0.0279 | 0.0777 | Classical models |
+| ARIMA(2, 0, 2) | -0.0034 | 0.5821 | 0.0252 | 0.1116 | Classical models |
+| Damped trend ETS | 0.0038 | 0.3604 | 0.0073 | 0.4217 | Classical models |
+| Prophet, change in its line | -0.0112 | 0.1325 | -0.0477 | 0.0952 | Classical models |
+| Ridge regression on 16 features | 0.0001 | 0.9828 | 0.0233 | 0.1498 | Gradient boosting and LSTM |
+| Gradient boosting on 16 features | -0.0130 | 0.1874 | -0.0379 | 0.1397 | Gradient boosting and LSTM |
+| LSTM, three seeds averaged | 0.0026 | 0.7300 | 0.0104 | 0.5721 | Gradient boosting and LSTM |
 
-Ensure you have the following:
+No model beats the drift, and the drift is not significantly better than the random walk. Gradient boosting's weekly loss is significantly higher than the drift's (Diebold-Mariano p 0.0033). Always calling up hits 0.546 of days and 0.592 of weeks, and no model calls the sign more often. The only predictable part of the series is the size of the next move. A 90% interval with a fixed variance covers 0.807 of next day returns in the stormiest third of days and 0.933 in the calmest, while an interval that follows recent volatility covers 0.919 and 0.872.
 
-- [Python 3.7+](https://www.python.org/downloads/)
-- [pip](https://pip.pypa.io/en/stable/installation/)
-- [Jupyter Notebook](https://jupyter.org/)
+Nine reinforcement learning agents, PPO, A2C and DQN with three seeds each, were trained on 2015 to 2020 and tested on 4 January 2021 to 24 January 2025, after 10 basis points per trade. The interval is a 95% block bootstrap interval for the gap in Sharpe ratio over buy and hold.
 
-### Installation
+| Strategy, 2021 to January 2025 | Total return | Sharpe ratio | Max drawdown | Sharpe gap over buy and hold (95% interval) |
+|---|---|---|---|---|
+| Buy and hold | 8.053 | 1.283 | -0.663 | |
+| 200 day trend rule | 8.709 | 1.463 | -0.416 | 0.179 (-0.302 to 0.719) |
+| Majority vote of the nine agents | 10.064 | 1.412 | -0.581 | 0.129 (-0.168 to 0.463) |
+| Best agent, PPO with seed 1 | 10.461 | 1.435 | -0.621 | 0.152 (-0.112 to 0.391) |
+| Worst agent, DQN with seed 2 | 1.271 | 0.669 | -0.633 | -0.614 (-1.129 to -0.130) |
 
-1. **Clone the Repository**
+Every agent held the stock on 0.747 to 0.999 of test days, and six of the nine trailed buy and hold. Against 2,000 random traders with the same exposure and turnover, the agents spread from the 0.1st to the 96th percentile. The vote's lead came from 2022, when it beat buy and hold by 0.171 in summed daily returns.
 
-   ```bash
-   git clone https://github.com/your-username/financial-market-predictive-analytics.git
-   cd financial-market-predictive-analytics
-   ```
+Over 2 January 2019 to 24 January 2025 the drawdowns notebook compares simple rules after 10 basis points per trade.
 
-2. **Create a Virtual Environment**
+| Rule, 2019 to January 2025 | Annual return | Sharpe ratio | Max drawdown | Turnover a year | Cost at which the Sharpe ratio falls to buy and hold |
+|---|---|---|---|---|---|
+| Buy and hold | 0.800 | 1.384 | -0.663 | 0.165 | |
+| 200 day trend | 0.712 | 1.430 | -0.418 | 2.809 | 81.7 bps |
+| Volatility target of 40% | 0.680 | 1.478 | -0.500 | 3.828 | above 100 bps |
+| 21 day momentum | 0.486 | 1.186 | -0.560 | 22.969 | behind before costs |
+| Gradient boosting, weekly sign | 0.497 | 1.125 | -0.587 | 49.409 | behind before costs |
 
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows, use venv\Scripts\activate
-   ```
+No rule earns more than buy and hold. The two slow rules lose less in 2022 and give part of that back in the 2023 to 2024 rally, where buy and hold's Sharpe ratio of 2.507 leads every rule. Filling at the next open instead of the signal's close costs the momentum rule 0.086 a year and the gradient boosting signal 0.047.
 
-3. **Install Dependencies**
+## The notebooks
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+Read the notebooks in this order. Each one reads `data/nvda_spy_daily_returns.csv` and rebuilds every model it needs, so any notebook also runs on its own. The run times come from the committed run and move with the load on the machine. Running every notebook takes about ten minutes on a laptop CPU.
 
-4. **Launch the Notebooks**
+| Notebook | Question it answers | Run time |
+|---|---|---|
+| [Exploratory Data Analysis](notebooks/Financial_Market_Predictive_Analytics_Exploratory_Data_Analysis_%28EDA%29.ipynb) | Which regimes did NVDA pass through, how fat are the tails, does volatility cluster, and is there any pattern in the sign of the next return? | about 20 seconds |
+| [Baselines and Walk Forward Evaluation](notebooks/Financial_Market_Predictive_Analytics_Baselines_and_Walk_Forward_Evaluation.ipynb) | How should a forecast be tested, which baseline sets the bar, and how do price level scores and look ahead mislead? | about 10 seconds |
+| [Classical Models, ARIMA, ETS and Prophet](notebooks/Financial_Market_Predictive_Analytics_Classical_Models_ARIMA_ETS_and_Prophet.ipynb) | Do ARIMA, damped trend ETS or Prophet beat the drift, what does a forecast anchored to Prophet's line assume, and do the intervals hold when volatility changes? | about 3 minutes |
+| [Gradient Boosting and an LSTM](notebooks/Financial_Market_Predictive_Analytics_Gradient_Boosting_and_an_LSTM.ipynb) | Do flexible models on lagged features beat the drift, how much does shuffled cross validation flatter the trees, and was the price level LSTM of the first version an edge? | about 2 minutes |
+| [Reinforcement Learning Agents Against Buy and Hold](notebooks/Financial_Market_Predictive_Analytics_Reinforcement_Learning_Agents_Against_Buy_and_Hold.ipynb) | Do PPO, A2C and DQN agents or the majority vote of the nine beat buy and hold in years kept out of training, and where do the agents rank among random traders? | about 3 to 4 minutes |
+| [Drawdowns, Costs and Regimes](notebooks/Financial_Market_Predictive_Analytics_Drawdowns_Costs_and_Regimes.ipynb) | How deep are the losses of each rule, at what cost does an edge disappear, does it survive a change of regime, and what does a fill at the next open cost? | about 20 seconds |
+| [Scoring the Example Days](notebooks/Financial_Market_Predictive_Analytics_Scoring_the_Example_Days.ipynb) | What did the forecasts, the interval and the rules say on the evening before six example days, from an ordinary Tuesday to the January 2025 sell off? | about 15 seconds |
 
-   Use Jupyter Notebook or upload to Google Colab to start exploring the models.
+## Quickstart
 
+```bash
+make setup       # uv sync --locked into .venv
+make notebooks   # rerun all notebooks in place and keep the outputs
+make check       # ruff, then execute every notebook without saving
+```
 
-### Future Work
+`uv run jupyter lab` opens the notebooks when jupyterlab is installed in `.venv`. The project does not list jupyterlab as a dependency, so on a fresh setup `uv run --with jupyterlab jupyter lab` adds it for that session only. `make help` lists every target.
 
-1. **Feature Engineering** 
+## Project structure
 
-    Incorporate sentiment analysis and macroeconomic data.
-    
-2. **Advanced Architectures** 
+```text
+Financial-Market-Predictive-Analytics/
+├── data/
+│   └── nvda_spy_daily_returns.csv     derived daily returns, 2,531 rows
+├── notebooks/
+│   ├── Financial_Market_Predictive_Analytics_Exploratory_Data_Analysis_(EDA).ipynb
+│   ├── Financial_Market_Predictive_Analytics_Baselines_and_Walk_Forward_Evaluation.ipynb
+│   ├── Financial_Market_Predictive_Analytics_Classical_Models_ARIMA_ETS_and_Prophet.ipynb
+│   ├── Financial_Market_Predictive_Analytics_Gradient_Boosting_and_an_LSTM.ipynb
+│   ├── Financial_Market_Predictive_Analytics_Reinforcement_Learning_Agents_Against_Buy_and_Hold.ipynb
+│   ├── Financial_Market_Predictive_Analytics_Drawdowns_Costs_and_Regimes.ipynb
+│   └── Financial_Market_Predictive_Analytics_Scoring_the_Example_Days.ipynb
+├── .gitattributes
+├── .gitignore
+├── .pre-commit-config.yaml
+├── DATA_SOURCES.md
+├── Makefile
+├── README.md
+├── pyproject.toml
+└── uv.lock
+```
 
-    Explore Transformers for sequence modeling.
+## Tech stack
 
-3. **Broader Testing** 
+| Part | Choice |
+|---|---|
+| Language | Python 3.12 and 3.13 |
+| Environment | uv with `uv.lock`, `package = false` |
+| Data | pandas, NumPy |
+| Statistics | SciPy, statsmodels (ARIMA, exponential smoothing, Ljung-Box) |
+| Forecasting | Prophet, scikit-learn (histogram gradient boosting, ridge regression), PyTorch (LSTM) |
+| Reinforcement learning | Gymnasium, stable-baselines3 (PPO, A2C, DQN) |
+| Plots | seaborn on matplotlib |
+| Notebook execution | Jupyter through nbclient and ipykernel, threadpoolctl |
+| Lint and format | ruff, pre-commit |
 
-    Evaluate models on different stocks and market conditions.
+Prophet looks for plotly and ipywidgets when it loads, for interactive charts. Neither is used here, and both are listed so that Prophet loads without printing errors.
 
-4. **Real-Time Deployment** 
+## What to do with this
 
-    Develop a pipeline for real-time predictions and trading.
+Use the walk forward test, the drift and buy and hold as the bar for any new idea about this stock. A forecast that cannot beat the drift on the same 1,521 origins, with a Diebold-Mariano test and the same costs, has no edge worth trading, however good it looks on a price chart or in shuffled cross validation. Use the volatility forecast for what it does well, which is setting the width of tomorrow's likely range and the size of a position, and expect the worst days, such as results days and the January 2025 sell off, to fall far outside any interval built from recent prices.
 
+The limits are plain. The project covers one stock, chosen after one dollar in it had grown to about 245 over the decade, so any rule that leans long looks good here for reasons that would not carry over to a stock picked in advance. The test years are one draw of about six years, dominated by a single bear market and two rallies, and every interval is wide. Costs are a flat 10 basis points per trade, with no taxes, no borrowing, no short positions and no market impact, and the Sharpe ratios assume a risk free rate of zero. Only price, volume and the market index went in. Earnings dates, news and fundamentals, which drive the largest moves, were left out. None of the results is a recommendation to buy, sell or hold NVDA.
+
+The scoring notebook ends with the next experiment. Every model here learned from NVDA's own history alone, and a forecaster trained on many other series is the obvious next candidate for the same walk forward test.
