@@ -44,7 +44,7 @@ The committed file was built from the chart endpoint's own numbers. `yfinance` r
 
 ## Pretrained model weights
 
-The zero shot notebook reads published model weights, which are not committed. `make models` downloads each one at a fixed revision into the Hugging Face cache, and the notebook loads the weights from that cache only.
+The zero shot and TabPFN notebooks read published model weights, which are not committed. `make models` downloads each one at a fixed revision into the Hugging Face cache, and the notebook loads the weights from that cache only.
 
 | Model | Repository | Revision | Weights | Licence |
 |---|---|---|---|---|
@@ -52,8 +52,9 @@ The zero shot notebook reads published model weights, which are not committed. `
 | Chronos-Bolt small | `amazon/chronos-bolt-small` | `05b69b577bfe378003fc7b347058d99d2273e5f1` | 190,888,824 bytes | Apache 2.0 |
 | Chronos-Bolt base | `amazon/chronos-bolt-base` | `474f187018916d39170309b3bd39bf36d39d69e0` | 821,203,576 bytes | Apache 2.0 |
 | TimesFM 2.0 | `google/timesfm-2.0-500m-pytorch` | `dc2443792ce5516872b89b37cf1bc058c3bf0c10` | 1,995,406,976 bytes | Apache 2.0 |
+| TabPFN v2 regressor | `Prior-Labs/TabPFN-v2-reg`, file `tabpfn-v2-regressor.ckpt` | `213f8e38ec399a2a385fa46cab6f22b95cd90de8` | 44,390,977 bytes | Prior Labs License 1.1 |
 
-Each revision is the latest one published before 8 August 2025, the date the environment is pinned to. Only `config.json` and `model.safetensors` are downloaded. The models were pretrained on large public collections of time series, and nothing in this project checks whether stock prices from the test years are part of those collections.
+Each revision is the latest one published before 19 September 2025, the date the environment is pinned to. For the four time series models only `config.json` and `model.safetensors` are downloaded, and for TabPFN only the regressor checkpoint and its licence. The TabPFN weights are not gated. The Prior Labs License is the Apache 2.0 licence with an added clause that asks for the words Built with PriorLabs-TabPFN wherever the weights, or a product that contains the weights, are distributed. This project distributes neither and states the attribution in the README. The time series models were pretrained on large public collections of time series, and nothing in this project checks whether stock prices from the test years are part of those collections.
 
 ## Columns
 
