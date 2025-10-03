@@ -8,7 +8,7 @@ The notebooks ask whether ten years of NVIDIA's daily price history can forecast
 
 ## The question
 
-Can daily price history forecast NVDA's next day or next week well enough to act on, and does any trading rule built on it beat buy and hold after costs? The project answers in steps, and each notebook picks up the question the one before it left open. What does the series look like, and what makes it hard to forecast? How should a forecast be tested so that a good score means something, and which simple baseline sets the bar? Do ARIMA, exponential smoothing or Prophet find anything in past returns that a constant drift misses? Do gradient boosting on lagged features or a small LSTM find it instead? Do reinforcement learning agents, alone or voting together, beat buy and hold over a test period kept out of training? How much of any edge survives realistic costs, a fill at the next open and a change of regime? What did the models and rules say on the evening before the days that shaped these years? And do forecasters pretrained on many other series, run zero shot, see anything in NVDA that its own history did not show?
+Can daily price history forecast NVDA's next day or next week well enough to act on, and does any trading rule built on it beat buy and hold after costs? The project answers in steps, and each notebook picks up the question the one before it left open. What does the series look like, and what makes it hard to forecast? How should a forecast be tested so that a good score means something, and which simple baseline sets the bar? Do ARIMA, exponential smoothing or Prophet find anything in past returns that a constant drift misses? Do gradient boosting on lagged features or a small LSTM find it instead? Do reinforcement learning agents, alone or voting together, beat buy and hold over a test period kept out of training? How much of any edge survives realistic costs, a fill at the next open and a change of regime? What did the models and rules say on the evening before the days that shaped these years? Do forecasters pretrained on many other series, run zero shot, see anything in NVDA that its own history did not show? And does a model pretrained on tables of features, TabPFN, find what the trees missed in the same lagged features?
 
 ## The data
 
@@ -33,8 +33,10 @@ The forecasts start on 2 January 2019 and run to 17 January 2025, 1,521 origins 
 | Chronos-Bolt small, zero shot on returns | -0.0068 | 0.1945 | -0.0036 | 0.8564 | Zero shot foundation models |
 | Chronos-Bolt base, zero shot on returns | -0.0057 | 0.3117 | -0.0088 | 0.6828 | Zero shot foundation models |
 | Chronos-Bolt small, zero shot on prices | -0.1348 | below 0.0001 | -0.0333 | 0.2243 | Zero shot foundation models |
+| TabPFN v2 on the last 1,000 rows | 0.0006 | 0.9214 | -0.3616 | below 0.0001 | TabPFN on lagged features |
+| Gradient boosting on the same 1,000 rows | -0.0306 | 0.0150 | -0.0611 | 0.0229 | TabPFN on lagged features |
 
-No model beats the drift, and the drift is not significantly better than the random walk. TimesFM 2.0, scored zero shot on every fifth origin because of its run time on a CPU, reaches minus 0.0663 for the next day and minus 0.0825 for the week on returns, where the drift scores 0.0046 and 0.0251 on the same 305 origins, and loses to the drift at both horizons (p 0.0397 and 0.0221). Gradient boosting's weekly loss is significantly higher than the drift's (Diebold-Mariano p 0.0033). Always calling up hits 0.546 of days and 0.592 of weeks, and no model calls the sign more often. The only predictable part of the series is the size of the next move. A 90% interval with a fixed variance covers 0.807 of next day returns in the stormiest third of days and 0.933 in the calmest, while an interval that follows recent volatility covers 0.919 and 0.872. The pretrained models' 80% intervals are too narrow, covering 0.744 of next day returns for Chronos-Bolt small and 0.774 for TimesFM 2.0, against 0.817 for an 80% interval built on recent volatility.
+No model beats the drift, and the drift is not significantly better than the random walk. TimesFM 2.0, scored zero shot on every fifth origin because of its run time on a CPU, reaches minus 0.0663 for the next day and minus 0.0825 for the week on returns, where the drift scores 0.0046 and 0.0251 on the same 305 origins, and loses to the drift at both horizons (p 0.0397 and 0.0221). Gradient boosting's weekly loss is significantly higher than the drift's (Diebold-Mariano p 0.0033). Always calling up hits 0.546 of days and 0.592 of weeks, and no model calls the sign more often. The only predictable part of the series is the size of the next move. A 90% interval with a fixed variance covers 0.807 of next day returns in the stormiest third of days and 0.933 in the calmest, while an interval that follows recent volatility covers 0.919 and 0.872. The pretrained models' 80% intervals are too narrow, covering 0.744 of next day returns for Chronos-Bolt small and 0.774 for TimesFM 2.0, against 0.817 for an 80% interval built on recent volatility. TabPFN's 80% interval also covers 0.744, and 0.690 on stormy days. TabPFN's weekly failure comes from overlapping weekly targets, which make its context look like many copies of the same outcome. Fitted on weeks that do not overlap it scores 0.0175 for the week, still significantly below the drift (p 0.0072), and when a known signal is planted in the next day target it recovers it almost exactly, an R2 of 0.050 for a planted 5% of variance.
 
 Nine reinforcement learning agents, PPO, A2C and DQN with three seeds each, were trained on 2015 to 2020 and tested on 4 January 2021 to 24 January 2025, after 10 basis points per trade. The interval is a 95% block bootstrap interval for the gap in Sharpe ratio over buy and hold.
 
@@ -62,18 +64,20 @@ No rule earns more than buy and hold. The two slow rules lose less in 2022 and g
 
 ## The notebooks
 
-Read the notebooks in this order. Each one reads `data/nvda_spy_daily_returns.csv` and rebuilds every model it needs, so any notebook also runs on its own. The run times come from the committed run and move with the load on the machine. Running every notebook takes about thirteen minutes on a laptop CPU.
+Read the notebooks in this order. Each one reads `data/nvda_spy_daily_returns.csv` and rebuilds every model it needs, so any notebook also runs on its own. The run times come from the committed run and move with the load on the machine. Running every notebook takes about eighteen minutes on a laptop CPU.
 
 | Notebook | Question it answers | Run time |
 |---|---|---|
 | [Exploratory Data Analysis](notebooks/Financial_Market_Predictive_Analytics_Exploratory_Data_Analysis_%28EDA%29.ipynb) | Which regimes did NVDA pass through, how fat are the tails, does volatility cluster, and is there any pattern in the sign of the next return? | about 20 seconds |
 | [Baselines and Walk Forward Evaluation](notebooks/Financial_Market_Predictive_Analytics_Baselines_and_Walk_Forward_Evaluation.ipynb) | How should a forecast be tested, which baseline sets the bar, and how do price level scores and look ahead mislead? | about 10 seconds |
 | [Classical Models, ARIMA, ETS and Prophet](notebooks/Financial_Market_Predictive_Analytics_Classical_Models_ARIMA_ETS_and_Prophet.ipynb) | Do ARIMA, damped trend ETS or Prophet beat the drift, what does a forecast anchored to Prophet's line assume, and do the intervals hold when volatility changes? | about 3 minutes |
+| [TabPFN on Lagged Features](notebooks/Financial_Market_Predictive_Analytics_TabPFN_on_Lagged_Features.ipynb) | Does TabPFN v2 on the 16 lagged features beat the drift and gradient boosting, do overlapping weekly targets mislead it, and does it find a signal that is planted in the data? | about 5 minutes |
 | [Gradient Boosting and an LSTM](notebooks/Financial_Market_Predictive_Analytics_Gradient_Boosting_and_an_LSTM.ipynb) | Do flexible models on lagged features beat the drift, how much does shuffled cross validation flatter the trees, and was the price level LSTM of the first version an edge? | about 2 minutes |
 | [Reinforcement Learning Agents Against Buy and Hold](notebooks/Financial_Market_Predictive_Analytics_Reinforcement_Learning_Agents_Against_Buy_and_Hold.ipynb) | Do PPO, A2C and DQN agents or the majority vote of the nine beat buy and hold in years kept out of training, and where do the agents rank among random traders? | about 3 to 4 minutes |
 | [Drawdowns, Costs and Regimes](notebooks/Financial_Market_Predictive_Analytics_Drawdowns_Costs_and_Regimes.ipynb) | How deep are the losses of each rule, at what cost does an edge disappear, does it survive a change of regime, and what does a fill at the next open cost? | about 20 seconds |
 | [Scoring the Example Days](notebooks/Financial_Market_Predictive_Analytics_Scoring_the_Example_Days.ipynb) | What did the forecasts, the interval and the rules say on the evening before six example days, from an ordinary Tuesday to the January 2025 sell off? | about 15 seconds |
 | [Zero Shot Foundation Models](notebooks/Financial_Market_Predictive_Analytics_Zero_Shot_Foundation_Models.ipynb) | Do Chronos-Bolt and TimesFM 2.0, run zero shot, beat the drift, does a larger model help, are their intervals calibrated, and does early stopping rescue gradient boosting? | about 3 minutes |
+| [TabPFN on Lagged Features](notebooks/Financial_Market_Predictive_Analytics_TabPFN_on_Lagged_Features.ipynb) | Does TabPFN v2 on the 16 lagged features beat the drift and gradient boosting, do overlapping weekly targets mislead it, and does it find a signal that is planted in the data? | about 5 minutes |
 
 ## Quickstart
 
@@ -83,7 +87,7 @@ make notebooks   # rerun all notebooks in place and keep the outputs
 make check       # ruff, then execute every notebook without saving
 ```
 
-`uv run jupyter lab` opens the notebooks when jupyterlab is installed in `.venv`. The project does not list jupyterlab as a dependency, so on a fresh setup `uv run --with jupyterlab jupyter lab` adds it for that session only. `make help` lists every target. `make models` downloads about 3 GB of pinned model weights into the Hugging Face cache once, and the zero shot notebook then reads the weights from that cache without a network.
+`uv run jupyter lab` opens the notebooks when jupyterlab is installed in `.venv`. The project does not list jupyterlab as a dependency, so on a fresh setup `uv run --with jupyterlab jupyter lab` adds it for that session only. `make help` lists every target. `make models` downloads about 3 GB of pinned model weights into the Hugging Face cache once, and the zero shot and TabPFN notebooks then read the weights from that cache without a network. The Makefile and the TabPFN notebook switch off the usage reporting built into the tabpfn package.
 
 ## Project structure
 
@@ -99,7 +103,8 @@ Financial-Market-Predictive-Analytics/
 │   ├── Financial_Market_Predictive_Analytics_Reinforcement_Learning_Agents_Against_Buy_and_Hold.ipynb
 │   ├── Financial_Market_Predictive_Analytics_Drawdowns_Costs_and_Regimes.ipynb
 │   ├── Financial_Market_Predictive_Analytics_Scoring_the_Example_Days.ipynb
-│   └── Financial_Market_Predictive_Analytics_Zero_Shot_Foundation_Models.ipynb
+│   ├── Financial_Market_Predictive_Analytics_Zero_Shot_Foundation_Models.ipynb
+│   └── Financial_Market_Predictive_Analytics_TabPFN_on_Lagged_Features.ipynb
 ├── .gitattributes
 ├── .gitignore
 ├── .pre-commit-config.yaml
@@ -119,13 +124,13 @@ Financial-Market-Predictive-Analytics/
 | Data | pandas, NumPy |
 | Statistics | SciPy, statsmodels (ARIMA, exponential smoothing, Ljung-Box) |
 | Forecasting | Prophet, scikit-learn (histogram gradient boosting, ridge regression), PyTorch (LSTM) |
-| Pretrained forecasters | chronos-forecasting (Chronos-Bolt), transformers (TimesFM 2.0), weights from the Hugging Face Hub at fixed revisions |
+| Pretrained forecasters | chronos-forecasting (Chronos-Bolt), transformers (TimesFM 2.0), tabpfn (TabPFN v2), weights from the Hugging Face Hub at fixed revisions |
 | Reinforcement learning | Gymnasium, stable-baselines3 (PPO, A2C, DQN) |
 | Plots | seaborn on matplotlib |
 | Notebook execution | Jupyter through nbclient and ipykernel, threadpoolctl |
 | Lint and format | ruff, pre-commit |
 
-Prophet looks for plotly and ipywidgets when it loads, for interactive charts. Neither is used here, and both are listed so that Prophet loads without printing errors.
+TabPFN v2 is used under the Prior Labs License 1.1, Built with PriorLabs-TabPFN. Prophet looks for plotly and ipywidgets when it loads, for interactive charts. Neither is used here, and both are listed so that Prophet loads without printing errors.
 
 ## What to do with this
 
@@ -133,4 +138,4 @@ Use the walk forward test, the drift and buy and hold as the bar for any new ide
 
 The limits are plain. The project covers one stock, chosen after one dollar in it had grown to about 245 over the decade, so any rule that leans long looks good here for reasons that would not carry over to a stock picked in advance. The test years are one draw of about six years, dominated by a single bear market and two rallies, and every interval is wide. Costs are a flat 10 basis points per trade, with no taxes, no borrowing, no short positions and no market impact, and the Sharpe ratios assume a risk free rate of zero. Only price, volume and the market index went in. Earnings dates, news and fundamentals, which drive the largest moves, were left out. None of the results is a recommendation to buy, sell or hold NVDA.
 
-Pretrained forecasters do not change any of this. Chronos-Bolt and TimesFM 2.0, run zero shot, score below the drift, and the pretrained intervals cover less than a simple volatility model's. Toto, the newest open model at the time of the zero shot notebook, could not be installed beside the project's other packages, and TimesFM 2.0 was scored on every fifth origin only. The zero shot notebook ends with the next experiment, a pretrained model for tables of features run on the inputs of the gradient boosting notebook.
+Pretrained forecasters do not change any of this. Chronos-Bolt and TimesFM 2.0, run zero shot, score below the drift, and the pretrained intervals cover less than a simple volatility model's. Toto, the newest open model at the time of the zero shot notebook, could not be installed beside the project's other packages, and TimesFM 2.0 was scored on every fifth origin only. TabPFN, a model pretrained on tables, does not change it either. It finds a planted signal of 5% of variance, and finds nothing in the real next day returns. Its weekly forecasts show the one new lesson of these later notebooks. Weekly targets that overlap must never be fed to a model as independent rows, since a model that reads rows as examples takes the overlap for evidence. TabPFN ran with scikit-learn 1.7, above the bound its package declares, after the same fit gave identical predictions under 1.6.1 and 1.7.2. The TabPFN notebook ends with the next experiment, a pretrained forecaster that reads SPY alongside NVDA.
