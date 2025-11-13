@@ -44,7 +44,7 @@ The committed file was built from the chart endpoint's own numbers. `yfinance` r
 
 ## Pretrained model weights
 
-The zero shot and TabPFN notebooks read published model weights, which are not committed. `make models` downloads each one at a fixed revision into the Hugging Face cache, and the notebook loads the weights from that cache only.
+The notebooks with pretrained models read published model weights, which are not committed. `make models` downloads each one at a fixed revision into the Hugging Face cache, and the notebook loads the weights from that cache only.
 
 | Model | Repository | Revision | Weights | Licence |
 |---|---|---|---|---|
@@ -52,9 +52,11 @@ The zero shot and TabPFN notebooks read published model weights, which are not c
 | Chronos-Bolt small | `amazon/chronos-bolt-small` | `05b69b577bfe378003fc7b347058d99d2273e5f1` | 190,888,824 bytes | Apache 2.0 |
 | Chronos-Bolt base | `amazon/chronos-bolt-base` | `474f187018916d39170309b3bd39bf36d39d69e0` | 821,203,576 bytes | Apache 2.0 |
 | TimesFM 2.0 | `google/timesfm-2.0-500m-pytorch` | `dc2443792ce5516872b89b37cf1bc058c3bf0c10` | 1,995,406,976 bytes | Apache 2.0 |
+| Chronos-2 | `amazon/chronos-2` | `e19c427c73837c00b5e932da5fbfede2929677ce` | 477,930,472 bytes | Apache 2.0 |
+| TiRex | `NX-AI/TiRex`, file `model.ckpt` | `fa77b31b7813d1a1d971f6cca5f2deb024c016a7` | 141,230,262 bytes | NXAI Community License |
 | TabPFN v2 regressor | `Prior-Labs/TabPFN-v2-reg`, file `tabpfn-v2-regressor.ckpt` | `213f8e38ec399a2a385fa46cab6f22b95cd90de8` | 44,390,977 bytes | Prior Labs License 1.1 |
 
-Each revision is the latest one published before 19 September 2025, the date the environment is pinned to. For the four time series models only `config.json` and `model.safetensors` are downloaded, and for TabPFN only the regressor checkpoint and its licence. The TabPFN weights are not gated. The Prior Labs License is the Apache 2.0 licence with an added clause that asks for the words Built with PriorLabs-TabPFN wherever the weights, or a product that contains the weights, are distributed. This project distributes neither and states the attribution in the README. The time series models were pretrained on large public collections of time series, and nothing in this project checks whether stock prices from the test years are part of those collections.
+Each revision is the latest one published before the date the environment was pinned to when its notebook was added, 8 August 2025 for Chronos-Bolt and TimesFM, 19 September 2025 for TabPFN and 7 November 2025 for Chronos-2 and TiRex. For the Chronos and TimesFM models only `config.json` and `model.safetensors` are downloaded, for TabPFN only the regressor checkpoint and its licence, and for TiRex only the checkpoint and its licence. TiRex loads its checkpoint with PyTorch's weights only loader. The TabPFN weights are not gated. The Prior Labs License is the Apache 2.0 licence with an added clause that asks for the words Built with PriorLabs-TabPFN wherever the weights, or a product that contains the weights, are distributed. This project distributes neither and states the attribution in the README. The time series models were pretrained on large public collections of time series, and nothing in this project checks whether stock prices from the test years are part of those collections.
 
 ## Columns
 
