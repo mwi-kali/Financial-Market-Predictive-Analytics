@@ -1,7 +1,7 @@
 [project]
 name = "financial-market-predictive-analytics"
 version = "1.0.0"
-description = "Walk forward forecasts of NVDA daily returns and trading rules tested against a random walk and buy and hold after costs, from classical models to gradient boosting, an LSTM, reinforcement learning agents, pretrained forecasters run zero shot, TabPFN on lagged features and Chronos-2 with the market as a covariate."
+description = "Walk forward forecasts of NVDA daily returns and trading rules tested against a random walk and buy and hold after costs, from classical models to gradient boosting, an LSTM, reinforcement learning agents, pretrained forecasters run zero shot, TabPFN on lagged features Chronos-2 with the market as a covariate, and a forward test on the year after January 2025."
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Sharleen Mwikali Muoki" }]
@@ -37,7 +37,7 @@ dev = [
 
 [tool.uv]
 package = false
-exclude-newer = "2025-11-07T00:00:00Z"
+exclude-newer = "2026-02-06T00:00:00Z"
 
 [tool.ruff]
 line-length = 100
