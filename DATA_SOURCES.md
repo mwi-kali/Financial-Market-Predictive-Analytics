@@ -42,6 +42,20 @@ derived.round(8).to_csv("nvda_spy_daily_returns.csv", float_format="%.8f", linet
 
 The committed file was built from the chart endpoint's own numbers. `yfinance` rounds the adjusted close, so a rebuild through it matches the committed returns to within about 0.000001 and the gap, range and volume columns exactly, and its checksum differs. Yahoo adjusts past prices again after every new dividend or split, but each adjustment scales every earlier price by the same factor, so the returns between two days do not change.
 
+## The forward year (`nvda_spy_daily_returns_2025.csv`)
+
+| | |
+|---|---|
+| File | `data/nvda_spy_daily_returns_2025.csv`, 254 rows and the same 6 columns, 17,317 bytes, LF line endings, committed |
+| What it is | The same daily ratios for the trading days from 28 January 2025 to 30 January 2026, used only by the forward test |
+| Source and terms | The same Yahoo Finance chart endpoint and the same terms as the original file. Only derived ratios are committed |
+| Accessed | February 2, 2026, prices up to the close of 30 January 2026 |
+| SHA 256 | `766283789b14f8b94c1f968ac6b81816a541e9dbbd0584729da01d5cdf526698` |
+
+The original file is kept unchanged, so every earlier notebook reproduces its numbers, and the new days sit in a separate file. The new fetch covered the whole span from January 2015, and on the 2,531 days the two fetches share, the returns agree to within 0.0000015. Yahoo had rescaled the adjusted prices after later dividends, which moves the last decimals. Only the rows after 27 January 2025 were kept. The first new row's return is measured from the close of 27 January 2025 in the new fetch.
+
+The raw prices for the forward year can be fetched in the same way as for the original file, with `end='2026-01-31'` in the line above, and the same pandas code then rebuilds the file from the rows after 27 January 2025.
+
 ## Pretrained model weights
 
 The notebooks with pretrained models read published model weights, which are not committed. `make models` downloads each one at a fixed revision into the Hugging Face cache, and the notebook loads the weights from that cache only.
