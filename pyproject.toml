@@ -1,7 +1,7 @@
 [project]
 name = "financial-market-predictive-analytics"
 version = "1.0.0"
-description = "Walk forward forecasts of NVDA daily returns and trading rules tested against a random walk and buy and hold after costs, from classical models to gradient boosting, an LSTM, reinforcement learning agents, pretrained forecasters run zero shot, TabPFN on lagged features Chronos-2 with the market as a covariate, and a forward test on the year after January 2025."
+description = "Walk forward forecasts of NVDA daily returns and trading rules tested against a random walk and buy and hold after costs, from classical models to gradient boosting, an LSTM, reinforcement learning agents, pretrained forecasters run zero shot, TabPFN on lagged features Chronos-2 with the market as a covariate, TimesFM 2.5 with the market as a regressor, and a forward test on the year after January 2025."
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Sharleen Mwikali Muoki" }]
@@ -10,6 +10,7 @@ dependencies = [
     "gymnasium>=1.0",
     "ipykernel>=6.29",
     "ipywidgets>=8.1",
+    "jax>=0.6",
     "matplotlib>=3.10",
     "nbclient>=0.10",
     "nbformat>=5.10",
@@ -24,6 +25,7 @@ dependencies = [
     "statsmodels>=0.14.4",
     "tabpfn>=2.2.0",
     "threadpoolctl>=3.5",
+    "timesfm[torch]>=2.0.1",
     "tirex-ts>=1.1",
     "torch>=2.5",
     "transformers>=4.55",
@@ -37,7 +39,7 @@ dev = [
 
 [tool.uv]
 package = false
-exclude-newer = "2026-02-06T00:00:00Z"
+exclude-newer = "2026-06-19T00:00:00Z"
 
 [tool.ruff]
 line-length = 100
