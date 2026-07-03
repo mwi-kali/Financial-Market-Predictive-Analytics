@@ -27,20 +27,23 @@ The forecasts start on 2 January 2019 and run to 17 January 2025, 1,521 origins 
 | Damped trend ETS | 0.0038 | 0.3604 | 0.0073 | 0.4217 | Classical models |
 | Prophet, change in its line | -0.0114 | 0.1251 | -0.0498 | 0.0818 | Classical models |
 | Ridge regression on 16 features | 0.0001 | 0.9828 | 0.0233 | 0.1498 | Gradient boosting and LSTM |
-| Gradient boosting on 16 features | -0.0130 | 0.1874 | -0.0379 | 0.1397 | Gradient boosting and LSTM |
+| Gradient boosting on 16 features | -0.0150 | 0.1341 | -0.0357 | 0.1649 | Gradient boosting and LSTM |
 | LSTM, three seeds averaged | 0.0026 | 0.7300 | 0.0104 | 0.5721 | Gradient boosting and LSTM |
-| Gradient boosting with early stopping on the latest year | -0.0009 | 0.8661 | 0.0107 | 0.5977 | Zero shot foundation models |
+| Gradient boosting with early stopping on the latest year | -0.0020 | 0.7047 | 0.0091 | 0.6505 | Zero shot foundation models |
 | Chronos-Bolt small, zero shot on returns | -0.0068 | 0.1945 | -0.0036 | 0.8564 | Zero shot foundation models |
 | Chronos-Bolt base, zero shot on returns | -0.0057 | 0.3117 | -0.0088 | 0.6828 | Zero shot foundation models |
 | Chronos-Bolt small, zero shot on prices | -0.1348 | below 0.0001 | -0.0333 | 0.2243 | Zero shot foundation models |
-| TabPFN v2 on the last 1,000 rows | 0.0008 | 0.9010 | -0.3595 | below 0.0001 | TabPFN on lagged features |
-| Gradient boosting on the same 1,000 rows | -0.0306 | 0.0150 | -0.0611 | 0.0229 | TabPFN on lagged features |
+| TabPFN v2 on the last 1,000 rows | 0.0069 | 0.2899 | -0.3240 | below 0.0001 | TabPFN on lagged features |
+| Gradient boosting on the same 1,000 rows | -0.0320 | 0.0115 | -0.0553 | 0.0375 | TabPFN on lagged features |
 | Drift, every fifth origin | 0.0046 | 0.551 | 0.0251 | 0.127 | Chronos-2 and TiRex |
 | Chronos-2 on NVDA alone, every fifth origin | -0.0008 | 0.927 | 0.0138 | 0.486 | Chronos-2 and TiRex |
 | Chronos-2 with SPY as a covariate, every fifth origin | -0.0016 | 0.863 | 0.0027 | 0.903 | Chronos-2 and TiRex |
 | TiRex on NVDA alone, every fifth origin | -0.0188 | 0.324 | 0.0037 | 0.868 | Chronos-2 and TiRex |
+| TimesFM 2.5 on NVDA alone | -0.0159 | 0.177 | -0.0095 | 0.667 | TimesFM 2.5 |
+| TimesFM 2.5 with SPY lagged five days through XReg | -0.0156 | 0.147 | -0.0162 | 0.472 | TimesFM 2.5 |
+| Chronos-2 on NVDA alone, all origins | 0.0015 | 0.693 | 0.0190 | 0.341 | TimesFM 2.5 |
 
-No model beats the drift, and the drift is not significantly better than the random walk. TimesFM 2.0, scored zero shot on every fifth origin because of its run time on a CPU, reaches minus 0.0663 for the next day and minus 0.0825 for the week on returns, where the drift scores 0.0046 and 0.0251 on the same 305 origins, and loses to the drift at both horizons (p 0.0397 and 0.0221). Gradient boosting's weekly loss is significantly higher than the drift's (Diebold-Mariano p 0.0033). Always calling up hits 0.546 of days and 0.592 of weeks, and no model calls the sign more often. The only predictable part of the series is the size of the next move. A 90% interval with a fixed variance covers 0.807 of next day returns in the stormiest third of days and 0.933 in the calmest, while an interval that follows recent volatility covers 0.919 and 0.872. The pretrained models' 80% intervals are too narrow, covering 0.744 of next day returns for Chronos-Bolt small and 0.774 for TimesFM 2.0, against 0.817 for an 80% interval built on recent volatility. TabPFN's 80% interval also covers 0.744, and 0.690 on stormy days. TabPFN's weekly failure comes from overlapping weekly targets, which make its context look like many copies of the same outcome. Fitted on weeks that do not overlap it scores 0.0178 for the week, still significantly below the drift (p 0.0088), and when a known signal is planted in the next day target it recovers it almost exactly, an R2 of 0.050 for a planted 5% of variance. Chronos-2, scored with TiRex on every fifth origin to keep the run time down, comes closest of the zero shot forecasters, and reading SPY as a covariate makes its weekly forecast significantly worse than the drift (p 0.025). Its 80% interval covers 0.793 of next day returns, level with the 0.810 of the EWMA interval on the same origins.
+No model beats the drift, and the drift is not significantly better than the random walk. TimesFM 2.0, scored zero shot on every fifth origin because of its run time on a CPU, reaches minus 0.0663 for the next day and minus 0.0825 for the week on returns, where the drift scores 0.0046 and 0.0251 on the same 305 origins, and loses to the drift at both horizons (p 0.0397 and 0.0221). Gradient boosting's loss is significantly higher than the drift's at both horizons (Diebold-Mariano p 0.0457 and 0.0044). Always calling up hits 0.546 of days and 0.592 of weeks, and no model calls the sign more often. The only predictable part of the series is the size of the next move. A 90% interval with a fixed variance covers 0.807 of next day returns in the stormiest third of days and 0.933 in the calmest, while an interval that follows recent volatility covers 0.919 and 0.872. The pretrained models' 80% intervals are too narrow, covering 0.744 of next day returns for Chronos-Bolt small and 0.774 for TimesFM 2.0, against 0.817 for an 80% interval built on recent volatility. TabPFN's 80% interval covers 0.743, and 0.700 on stormy days. TabPFN's weekly failure comes from overlapping weekly targets, which make its context look like many copies of the same outcome. Fitted on weeks that do not overlap it scores 0.0193 for the week, still significantly below the drift (p 0.0124), and when a known signal is planted in the next day target it recovers it almost exactly, an R2 of 0.041 for a planted 5% of variance. Chronos-2, scored with TiRex on every fifth origin to keep the run time down, comes closest of the zero shot forecasters, and reading SPY as a covariate makes its weekly forecast significantly worse than the drift (p 0.025). Its 80% interval covers 0.793 of next day returns, level with the 0.810 of the EWMA interval on the same origins. TimesFM 2.5, scored on every origin, is significantly worse than the drift for the week (p 0.018), and adding SPY lagged five days through its XReg regression makes it worse at both horizons (p 0.035 and 0.008). Its 80% interval covers 0.770 of next day returns.
 
 Nine reinforcement learning agents, PPO, A2C and DQN with three seeds each, were trained on 2015 to 2020 and tested on 4 January 2021 to 24 January 2025, after 10 basis points per trade. The interval is a 95% block bootstrap interval for the gap in Sharpe ratio over buy and hold.
 
@@ -62,9 +65,9 @@ Over 2 January 2019 to 24 January 2025 the drawdowns notebook compares simple ru
 | 200 day trend | 0.712 | 1.430 | -0.418 | 2.809 | 81.7 bps |
 | Volatility target of 40% | 0.680 | 1.478 | -0.500 | 3.828 | above 100 bps |
 | 21 day momentum | 0.486 | 1.186 | -0.560 | 22.969 | behind before costs |
-| Gradient boosting, weekly sign | 0.497 | 1.125 | -0.587 | 49.409 | behind before costs |
+| Gradient boosting, weekly sign | 0.393 | 0.960 | -0.678 | 47.756 | behind before costs |
 
-No rule earns more than buy and hold. The two slow rules lose less in 2022 and give part of that back in the 2023 to 2024 rally, where buy and hold's Sharpe ratio of 2.507 leads every rule. Filling at the next open instead of the signal's close costs the momentum rule 0.086 a year and the gradient boosting signal 0.047.
+No rule earns more than buy and hold. The two slow rules lose less in 2022 and give part of that back in the 2023 to 2024 rally, where buy and hold's Sharpe ratio of 2.507 leads every rule. Filling at the next open instead of the signal's close costs the momentum rule 0.086 a year and the gradient boosting signal 0.052.
 
 The forward test freezes every model on 27 January 2025 and scores it on 250 origins from then to 23 January 2026, against the drift frozen on the same day. R2 is against the random walk and p is the Diebold-Mariano p value against the frozen drift.
 
@@ -72,17 +75,18 @@ The forward test freezes every model on 27 January 2025 and scores it on 250 ori
 |---|---|---|---|---|
 | Drift, frozen | 0.0040 | | 0.0209 | |
 | Ridge regression | 0.0305 | 0.171 | 0.0215 | 0.885 |
-| Gradient boosting | 0.0114 | 0.792 | -0.0680 | 0.270 |
+| Gradient boosting | 0.0136 | 0.729 | -0.0679 | 0.268 |
 | LSTM | 0.0403 | 0.509 | -0.0483 | 0.136 |
-| TabPFN v2 | 0.0110 | 0.302 | 0.0252 | 0.275 |
+| TabPFN v2 | 0.0105 | 0.476 | 0.0251 | 0.246 |
 | Chronos-2 | -0.0061 | 0.082 | -0.0208 | 0.127 |
 | TiRex | -0.0356 | 0.026 | -0.0512 | 0.008 |
+| TimesFM 2.5 | -0.0450 | 0.051 | -0.0232 | 0.304 |
 
-No model beats the frozen drift by more than the noise on the new year, and the backtest ranking carries over only loosely (rank correlations of 0.452 for the next day and 0.667 for the week across eight models). The EWMA 80% interval covers 0.832 of next day returns and Chronos-2's 0.808. Over the same year buy and hold returned 0.574 with a Sharpe ratio of 1.232 and a drawdown of 0.327. The volatility target returned 0.478 with a Sharpe ratio of 1.333 and a drawdown of 0.230, and its Sharpe lead of 0.102 has a 95% interval from minus 0.328 to 0.443. The 200 day trend, momentum and gradient boosting rules all trailed buy and hold.
+No model beats the frozen drift by more than the noise on the new year, and the backtest ranking carries over only loosely (rank correlations of 0.381 for the next day and 0.667 for the week across eight models). The EWMA 80% interval covers 0.832 of next day returns and Chronos-2's 0.808. Over the same year buy and hold returned 0.574 with a Sharpe ratio of 1.232 and a drawdown of 0.327. The volatility target returned 0.478 with a Sharpe ratio of 1.333 and a drawdown of 0.230, and its Sharpe lead of 0.102 has a 95% interval from minus 0.328 to 0.443. The 200 day trend, momentum and gradient boosting rules all trailed buy and hold.
 
 ## The notebooks
 
-Read the notebooks in this order. Each one reads `data/nvda_spy_daily_returns.csv`, the forward test also reads `data/nvda_spy_daily_returns_2025.csv`, and each rebuilds every model it needs, so any notebook also runs on its own. The run times come from the committed run and move with the load on the machine. Running every notebook takes about twenty two minutes on a laptop CPU.
+Read the notebooks in this order. Each one reads `data/nvda_spy_daily_returns.csv`, the forward test and the TimesFM 2.5 notebook also read `data/nvda_spy_daily_returns_2025.csv`, and each rebuilds every model it needs, so any notebook also runs on its own. The run times come from the committed run and move with the load on the machine. Running every notebook takes about twenty five minutes on a laptop CPU.
 
 | Notebook | Question it answers | Run time |
 |---|---|---|
@@ -97,6 +101,7 @@ Read the notebooks in this order. Each one reads `data/nvda_spy_daily_returns.cs
 | [TabPFN on Lagged Features](notebooks/Financial_Market_Predictive_Analytics_TabPFN_on_Lagged_Features.ipynb) | Does TabPFN v2 on the 16 lagged features beat the drift and gradient boosting, do overlapping weekly targets mislead it, and does it find a signal that is planted in the data? | about 5 minutes |
 | [Chronos-2 and TiRex with Market Covariates](notebooks/Financial_Market_Predictive_Analytics_Chronos_2_and_TiRex_with_Market_Covariates.ipynb) | Does Chronos-2 with SPY, range, gap and volume as covariates, or TiRex, beat the drift, does the market covariate move the forecast, and are the new intervals calibrated? | about 3 minutes |
 | [Forward Test on 2025 Data](notebooks/Financial_Market_Predictive_Analytics_Forward_Test_on_2025_Data.ipynb) | Frozen on 27 January 2025, does any model beat the frozen drift on the following year, did the backtest predict the forward result, did the expected range hold, and did any rule beat buy and hold? | about 2 minutes |
+| [TimesFM 2.5 Against the Drift](notebooks/Financial_Market_Predictive_Analytics_TimesFM_2_5_Against_the_Drift.ipynb) | Does TimesFM 2.5, alone or with lagged SPY through XReg, beat the drift and Chronos-2 on the backtest and the forward year, and are its intervals calibrated? | about 2 minutes |
 
 ## Quickstart
 
@@ -106,7 +111,7 @@ make notebooks   # rerun all notebooks in place and keep the outputs
 make check       # ruff, then execute every notebook without saving
 ```
 
-`uv run jupyter lab` opens the notebooks when jupyterlab is installed in `.venv`. The project does not list jupyterlab as a dependency, so on a fresh setup `uv run --with jupyterlab jupyter lab` adds it for that session only. `make help` lists every target. `make models` downloads about 3.6 GB of pinned model weights into the Hugging Face cache once, and the notebooks with pretrained models then read the weights from that cache without a network. The Makefile and the TabPFN notebook switch off the usage reporting built into the tabpfn package.
+`uv run jupyter lab` opens the notebooks when jupyterlab is installed in `.venv`. The project does not list jupyterlab as a dependency, so on a fresh setup `uv run --with jupyterlab jupyter lab` adds it for that session only. `make help` lists every target. `make models` downloads about 4.5 GB of pinned model weights into the Hugging Face cache once, and the notebooks with pretrained models then read the weights from that cache. `make notebooks` and `make check` set `HF_HUB_OFFLINE`, so no notebook contacts the network. The Makefile and the TabPFN notebook switch off the usage reporting built into the tabpfn package.
 
 ## Project structure
 
@@ -126,7 +131,8 @@ Financial-Market-Predictive-Analytics/
 │   ├── Financial_Market_Predictive_Analytics_Zero_Shot_Foundation_Models.ipynb
 │   ├── Financial_Market_Predictive_Analytics_TabPFN_on_Lagged_Features.ipynb
 │   ├── Financial_Market_Predictive_Analytics_Chronos_2_and_TiRex_with_Market_Covariates.ipynb
-│   └── Financial_Market_Predictive_Analytics_Forward_Test_on_2025_Data.ipynb
+│   ├── Financial_Market_Predictive_Analytics_Forward_Test_on_2025_Data.ipynb
+│   └── Financial_Market_Predictive_Analytics_TimesFM_2_5_Against_the_Drift.ipynb
 ├── .gitattributes
 ├── .gitignore
 ├── .pre-commit-config.yaml
@@ -146,7 +152,7 @@ Financial-Market-Predictive-Analytics/
 | Data | pandas, NumPy |
 | Statistics | SciPy, statsmodels (ARIMA, exponential smoothing, Ljung-Box) |
 | Forecasting | Prophet, scikit-learn (histogram gradient boosting, ridge regression), PyTorch (LSTM) |
-| Pretrained forecasters | chronos-forecasting (Chronos-Bolt), transformers (TimesFM 2.0), tabpfn (TabPFN v2), chronos-forecasting (Chronos-2), tirex-ts (TiRex), weights from the Hugging Face Hub at fixed revisions |
+| Pretrained forecasters | chronos-forecasting (Chronos-Bolt), transformers (TimesFM 2.0), tabpfn (TabPFN v2), chronos-forecasting (Chronos-2), tirex-ts (TiRex), timesfm with JAX on the CPU for XReg (TimesFM 2.5), weights from the Hugging Face Hub at fixed revisions |
 | Reinforcement learning | Gymnasium, stable-baselines3 (PPO, A2C, DQN) |
 | Plots | seaborn on matplotlib |
 | Notebook execution | Jupyter through nbclient and ipykernel, threadpoolctl |
@@ -160,4 +166,4 @@ Use the walk forward test, the drift and buy and hold as the bar for any new ide
 
 The limits are plain. The project covers one stock, chosen after one dollar in it had grown to about 245 over the decade, so any rule that leans long looks good here for reasons that would not carry over to a stock picked in advance. The test years are one draw of about six years, dominated by a single bear market and two rallies, and every interval is wide. Costs are a flat 10 basis points per trade, with no taxes, no borrowing, no short positions and no market impact, and the Sharpe ratios assume a risk free rate of zero. Only price, volume and the market index went in. Earnings dates, news and fundamentals, which drive the largest moves, were left out. None of the results is a recommendation to buy, sell or hold NVDA.
 
-Pretrained forecasters do not change any of this. Chronos-Bolt and TimesFM 2.0, run zero shot, score below the drift, and the pretrained intervals cover less than a simple volatility model's. Toto, the newest open model at the time of the zero shot notebook, could not be installed beside the project's other packages, and TimesFM 2.0 was scored on every fifth origin only. TabPFN, a model pretrained on tables, does not change it either. It finds a planted signal of 5% of variance, and finds nothing in the real next day returns. Its weekly forecasts show the one new lesson of these later notebooks. Weekly targets that overlap must never be fed to a model as independent rows, since a model that reads rows as examples takes the overlap for evidence. Reading the market as a covariate does not help either. Chronos-2 with SPY forecasts no better than Chronos-2 without it, and its interval is the first from a pretrained model to match the EWMA range, so either can serve as tomorrow's expected range. Moirai 2.0, planned for that notebook, could not be installed beside the project's other packages and carries a non commercial licence, so TiRex took its place. The forward test settles it as far as one more year can. Frozen on 27 January 2025 and scored on the year that followed, no model beat the frozen drift by more than the noise, and no rule earned more than buy and hold. The EWMA range kept its coverage, 0.832 against a target of 0.80, through the April 2025 shock, and the volatility target cut the year's drawdown from 0.327 to 0.230 for a lower return. Those two are what to use. The forward test is one year, and a second forward year with every model still frozen at January 2025 is the next check. TabPFN-2.5 was left out of it because its licence rules out commercial use of its results, and pandas 3.0 and scikit-learn 1.8 wait until the TabPFN packages accept those versions.
+Pretrained forecasters do not change any of this. Chronos-Bolt and TimesFM 2.0, run zero shot, score below the drift, and the pretrained intervals cover less than a simple volatility model's. Toto, the newest open model at the time of the zero shot notebook, could not be installed beside the project's other packages, and TimesFM 2.0 was scored on every fifth origin only. TabPFN, a model pretrained on tables, does not change it either. It finds a planted signal of 5% of variance, and finds nothing in the real next day returns. Its weekly forecasts show the one new lesson of these later notebooks. Weekly targets that overlap must never be fed to a model as independent rows, since a model that reads rows as examples takes the overlap for evidence. Reading the market as a covariate does not help either. Chronos-2 with SPY forecasts no better than Chronos-2 without it, and its interval is the first from a pretrained model to match the EWMA range, so either can serve as tomorrow's expected range. Moirai 2.0, planned for that notebook, could not be installed beside the project's other packages and carries a non commercial licence, so TiRex took its place. The forward test settles it as far as one more year can. Frozen on 27 January 2025 and scored on the year that followed, no model beat the frozen drift by more than the noise, and no rule earned more than buy and hold. The EWMA range kept its coverage, 0.832 against a target of 0.80, through the April 2025 shock, and the volatility target cut the year's drawdown from 0.327 to 0.230 for a lower return. Those two are what to use. The forward test is one year, and a second forward year with every model still frozen at January 2025 is the next check. TabPFN-2.5 was left out of it because its licence rules out commercial use of its results. TimesFM 2.5, added once its package reached PyPI, does not change the answer either. It scores below the drift on both the backtest and the forward year, the regression on lagged SPY adds nothing, and its interval is the least calibrated of the pretrained forecasters on stormy days.
