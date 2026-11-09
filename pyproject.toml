@@ -1,7 +1,7 @@
 [project]
 name = "financial-market-predictive-analytics"
 version = "1.0.0"
-description = "Walk forward forecasts of NVDA daily returns and trading rules tested against a random walk and buy and hold after costs, from classical models to gradient boosting, an LSTM, reinforcement learning agents, pretrained forecasters run zero shot, TabPFN on lagged features Chronos-2 with the market as a covariate, TimesFM 2.5 with the market as a regressor, and a forward test on the year after January 2025."
+description = "Walk forward forecasts of NVDA daily returns and trading rules tested against a random walk and buy and hold after costs, from classical models and gradient boosting to reinforcement learning agents and pretrained forecasters, with every model frozen and scored on the 21 months after January 2025."
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Sharleen Mwikali Muoki" }]
@@ -39,7 +39,9 @@ dev = [
 
 [tool.uv]
 package = false
-exclude-newer = "2026-06-19T00:00:00Z"
+exclude-newer = "2026-11-06T00:00:00Z"
+# transformers 5.20 imports torch.distributed.checkpoint, which logs a macOS notice on every import, so transformers stays on 5.19.
+constraint-dependencies = ["transformers<5.20"]
 
 [tool.ruff]
 line-length = 100
