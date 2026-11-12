@@ -56,6 +56,36 @@ The original file is kept unchanged, so every earlier notebook reproduces its nu
 
 The raw prices for the forward year can be fetched in the same way as for the original file, with `end='2026-01-31'` in the line above, and the same pandas code then rebuilds the file from the rows after 27 January 2025.
 
+## The second forward year (`nvda_spy_daily_returns_2026.csv`)
+
+| | |
+|---|---|
+| File | `data/nvda_spy_daily_returns_2026.csv`, 189 rows and the same 6 columns, 12,932 bytes, LF line endings, committed |
+| What it is | The same daily ratios for the trading days from 2 February to 30 October 2026, used only by the second forward test |
+| Source and terms | The same Yahoo Finance chart endpoint and the same terms as the original file. Only derived ratios are committed |
+| Accessed | November 2, 2026, prices up to the close of 30 October 2026 |
+| SHA 256 | `1144baacc67515b87ee67acf11166ab7ea0dbaa0a108d24269f4dbd6641ed02f` |
+
+The two earlier files are kept unchanged. The new fetch again covered the whole span from January 2015, and on the days it shares with the earlier files the returns agree to within 0.0000013, for the same reason as before. Only the rows after 30 January 2026 were kept, and the first new row's return is measured from the close of 30 January 2026. The raw prices for this year can be fetched with the same line as above and `end='2026-10-31'`.
+
+## The cash rate (`fed_funds_rate_daily.csv`)
+
+| | |
+|---|---|
+| File | `data/fed_funds_rate_daily.csv`, 3,224 rows and 2 columns, 51,604 bytes, LF line endings, committed |
+| What it is | The effective federal funds rate in percent a year, one row per calendar day from 1 January 2018 to 29 October 2026, used as the interest that cash earns in every trading rule |
+| Source | FRED, Federal Reserve Bank of St. Louis, series `DFF` (Federal Funds Effective Rate), from the Board of Governors of the Federal Reserve System, H.15 Selected Interest Rates. The same series can be fetched without a key from `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFF` |
+| Terms | Public domain on FRED, with citation requested |
+| Accessed | November 2, 2026 |
+| SHA 256 | `e603c55861590ef7d910357ac7fd26dbfb6f23ed6b3a6cc847e7fe19ef75f96f` |
+
+| Column | Meaning |
+|---|---|
+| `date` | calendar day, weekends and holidays included, as FRED publishes the series |
+| `fed_funds_rate` | the effective federal funds rate for that day, percent a year, two decimals |
+
+Cash held from one close to the next earns the rate of the first day over the calendar days between the two closes, on a 360 day year, which is how this overnight rate accrues. Every Sharpe ratio in the notebooks is the mean of the return over that cash return divided by its standard deviation. The overnight rate is used because a rule that steps out of the stock holds cash for days or weeks, and the file starts in 2018, the year before the first day any rule is scored, and covers every day a rule holds cash up to the end of the second forward year.
+
 ## Pretrained model weights
 
 The notebooks with pretrained models read published model weights, which are not committed. `make models` downloads each one at a fixed revision into the Hugging Face cache, and the notebook loads the weights from that cache only.
@@ -71,7 +101,7 @@ The notebooks with pretrained models read published model weights, which are not
 | TimesFM 2.5 | `google/timesfm-2.5-200m-pytorch` | `1d952420fba87f3c6dee4f240de0f1a0fbc790e3` | 925,181,104 bytes | Apache 2.0 |
 | TabPFN v2 regressor | `Prior-Labs/TabPFN-v2-reg`, file `tabpfn-v2-regressor.ckpt` | `213f8e38ec399a2a385fa46cab6f22b95cd90de8` | 44,390,977 bytes | Prior Labs License 1.1 |
 
-Each revision is the latest one published before the date the environment was pinned to when its notebook was added, 8 August 2025 for Chronos-Bolt and TimesFM 2.0, 19 September 2025 for TabPFN, 7 November 2025 for Chronos-2 and TiRex, and 19 June 2026 for TimesFM 2.5. For the Chronos and TimesFM models only `config.json` and `model.safetensors` are downloaded, for TabPFN only the regressor checkpoint and its licence, and for TiRex only the checkpoint and its licence. TiRex loads its checkpoint with PyTorch's weights only loader. The TabPFN weights are not gated. The Prior Labs License is the Apache 2.0 licence with an added clause that asks for the words Built with PriorLabs-TabPFN wherever the weights, or a product that contains the weights, are distributed. This project distributes neither and states the attribution in the README. The time series models were pretrained on large public collections of time series, and nothing in this project checks whether stock prices from the test years are part of those collections.
+Each revision is the latest one published before the date the environment was pinned to when its notebook was added, 8 August 2025 for Chronos-Bolt and TimesFM 2.0, 19 September 2025 for TabPFN, 7 November 2025 for Chronos-2 and TiRex, and 19 June 2026 for TimesFM 2.5. For the Chronos and TimesFM models only `config.json` and `model.safetensors` are downloaded, for TabPFN only the regressor checkpoint and its licence, and for TiRex only the checkpoint and its licence. TiRex loads its checkpoint with PyTorch's weights only loader. Two newer models were considered and not downloaded. TimesFM 3.0 (`google/timesfm-3.0-pytorch`, August 2026) comes under the TimesFM Non-Commercial License v1.0, and TabPFN-2.5 (`Prior-Labs/tabpfn_2_5`, November 2025) under a licence that rules out commercial and production use, including model results used for commercial decisions. The TabPFN weights are not gated. The Prior Labs License is the Apache 2.0 licence with an added clause that asks for the words Built with PriorLabs-TabPFN wherever the weights, or a product that contains the weights, are distributed. This project distributes neither and states the attribution in the README. The time series models were pretrained on large public collections of time series, and nothing in this project checks whether stock prices from the test years are part of those collections.
 
 ## Columns
 
@@ -94,6 +124,6 @@ The data holds daily prices only. It has no intraday path, no bid and ask, no or
 
 Results dates, product news and the release of competing models drive the largest moves in the data, and none of those events is in the file. A model built on this file can only learn from the price's own history and the market's.
 
-NVDA was picked for this project after its rise, which is selection on the outcome. Over the years in the file one dollar in NVDA grew to 245.1, against 3.5 in SPY. A rule that favors holding the stock looks good on this file for that reason alone, and nothing here says how the same rules would do on a stock chosen in advance.
+NVDA was picked for this project after its rise, which is selection on the outcome. Over the years in the file one dollar in NVDA grew to 245.1, against 3.5 in SPY. A rule that favors holding the stock looks good on this file for that reason alone. SPY, which is in every file as the market and was not chosen for how it did, is the only asset here free of that choice, and the files hold no other stock or fund that could form a universe fixed in advance.
 
 The file ends on 27 January 2025, the day NVDA fell 0.1859 in log terms after the release of DeepSeek's R1 model a week earlier, so the last example day in the scoring notebook has no days after it.
