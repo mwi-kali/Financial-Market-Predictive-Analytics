@@ -86,6 +86,22 @@ The two earlier files are kept unchanged. The new fetch again covered the whole 
 
 Cash held from one close to the next earns the rate of the first day over the calendar days between the two closes, on a 360 day year, which is how this overnight rate accrues. Every Sharpe ratio in the notebooks is the mean of the return over that cash return divided by its standard deviation. The overnight rate is used because a rule that steps out of the stock holds cash for days or weeks, and the file starts in 2018, the year before the first day any rule is scored, and covers every day a rule holds cash up to the end of the second forward year.
 
+## The sector funds (`sector_funds_daily_returns.csv`)
+
+| | |
+|---|---|
+| File | `data/sector_funds_daily_returns.csv`, 2,974 rows and 11 columns, 373,675 bytes, LF line endings, committed |
+| What it is | Daily log returns from adjusted closes, with dividends and splits, of SPY and the nine original Select Sector SPDR funds, XLB (materials), XLE (energy), XLF (financials), XLI (industrials), XLK (technology), XLP (consumer staples), XLU (utilities), XLV (health care) and XLY (consumer discretionary), on the same 2,974 trading days as the three NVDA files, from 5 January 2015 to 30 October 2026 |
+| Source | The same Yahoo Finance chart endpoint as the NVDA files, `https://query1.finance.yahoo.com/v8/finance/chart/<ticker>` with dividends and splits, for prices from 2 January 2015 to 30 October 2026 |
+| Terms | The same Yahoo terms as the NVDA files. Only derived log returns are committed, rounded to eight decimals |
+| SHA 256 | `caa9a55c0369fe6e3236dfc179b7ba3cc2bbb78fde82560877c5d913a045e453` |
+
+The columns are `date` and one log return column per fund, named `spy_log_return`, `xlb_log_return` and so on. The ten funds form the universe fixed in advance on which the last notebook reruns the frozen pipeline. The nine sector funds have traded since December 1998 and together hold the whole S&P 500, so the set involves no choice of stocks and no survivors. The file was built from one fetch over the whole span, so it is not split by year like the NVDA files, and its SPY column agrees with `spy_log_return` in those files to within 0.0000012, for the same reason of later dividend adjustments. The prices can be fetched again with the line used for NVDA and the tickers below, and the log difference of each adjusted close rebuilds the file.
+
+```bash
+uv run --with yfinance==0.2.52 python -c "import yfinance as yf; yf.download(['SPY', 'XLB', 'XLE', 'XLF', 'XLI', 'XLK', 'XLP', 'XLU', 'XLV', 'XLY'], start='2015-01-02', end='2026-10-31', auto_adjust=False).to_csv('sector_prices.csv')"
+```
+
 ## Pretrained model weights
 
 The notebooks with pretrained models read published model weights, which are not committed. `make models` downloads each one at a fixed revision into the Hugging Face cache, and the notebook loads the weights from that cache only.
@@ -124,6 +140,6 @@ The data holds daily prices only. It has no intraday path, no bid and ask, no or
 
 Results dates, product news and the release of competing models drive the largest moves in the data, and none of those events is in the file. A model built on this file can only learn from the price's own history and the market's.
 
-NVDA was picked for this project after its rise, which is selection on the outcome. Over the years in the file one dollar in NVDA grew to 245.1, against 3.5 in SPY. A rule that favors holding the stock looks good on this file for that reason alone. SPY, which is in every file as the market and was not chosen for how it did, is the only asset here free of that choice, and the files hold no other stock or fund that could form a universe fixed in advance.
+NVDA was picked for this project after its rise, which is selection on the outcome. Over the years in the file one dollar in NVDA grew to 245.1, against 3.5 in SPY. A rule that favors holding the stock looks good on this file for that reason alone. The sector funds file answers that. SPY and the nine sector funds were not chosen for how they did, and the last notebook runs the same frozen test on them.
 
 The file ends on 27 January 2025, the day NVDA fell 0.1859 in log terms after the release of DeepSeek's R1 model a week earlier, so the last example day in the scoring notebook has no days after it.
